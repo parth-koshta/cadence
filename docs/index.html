@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cadence: habits with a deadline, on your Mac</title>
+<meta name="description" content="Cadence is a free, open-source habit app for macOS. Give each habit a time it should be done by, and Cadence reminds you until it's done. It lives in your menu bar.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0c0d" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Cadence: habits with a deadline, on your Mac">
+<meta property="og:description" content="Add your daily habits with a complete-by time. If one isn't done by then, Cadence reminds you, and keeps reminding you until it is.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="img/today.png">
+<link rel="icon" type="image/png" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<!-- Cadence's project website, published from this folder by .github/workflows/website.yml (and to agent.cloud).
+     No trackers, no cookies, nothing loaded from anywhere else. The screenshots are the real app with made-up habits. -->
+<style>
+/* Design tokens shared with Margin's website; Cadence's accent is the coral of its icon. Light by default, dark with the system. */
+:root{color-scheme:light;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --bg:#f7f7f5;--surface:#ffffff;--line:#e9e9e5;--line2:#f0f0ec;--chip:#f0f0ed;--hover:#ebebe7;
+  --text:#121211;--text2:#4f4f4b;--muted:#6c6c67;
+  --accent:#d6402a;--accent-ink:#ffffff;--accent-soft:rgba(214,64,42,.10);
+  --good:#1f9d4c;--bad:#d93a2f;--flame:#e8730c;--blue:#2a78d6;
+  --panel:rgba(246,246,248,.92);--panel-line:rgba(0,0,0,.08);
+  --shadow:0 1px 2px rgba(18,18,17,.06);--pop:0 24px 60px rgba(18,18,17,.14),0 2px 8px rgba(18,18,17,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bg:#0c0c0d;--surface:#151517;--line:#242427;--line2:#1d1d20;--chip:#202023;--hover:#232326;
+  --text:#f2f2f0;--text2:#b9b9b4;--muted:#8f8f8a;
+  --accent:#ff7a5c;--accent-ink:#0c0c0d;--accent-soft:rgba(255,122,92,.14);
+  --good:#3fb56d;--bad:#ff5f52;--flame:#ff9f40;--blue:#4a8fe7;
+  --panel:rgba(40,40,44,.94);--panel-line:rgba(255,255,255,.1);
+  --shadow:0 1px 2px rgba(0,0,0,.4);--pop:0 24px 60px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#0c0c0d;--surface:#151517;--line:#242427;--line2:#1d1d20;--chip:#202023;--hover:#232326;
+  --text:#f2f2f0;--text2:#b9b9b4;--muted:#8f8f8a;
+  --accent:#ff7a5c;--accent-ink:#0c0c0d;--accent-soft:rgba(255,122,92,.14);
+  --good:#3fb56d;--bad:#ff5f52;--flame:#ff9f40;--blue:#4a8fe7;
+  --panel:rgba(40,40,44,.94);--panel-line:rgba(255,255,255,.1);
+  --shadow:0 1px 2px rgba(0,0,0,.4);--pop:0 24px 60px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.35)}
+
+*{box-sizing:border-box}
+html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+code,pre{font-family:var(--mono);font-size:13.5px}
+p code,li code{background:var(--chip);padding:1px 6px;border-radius:6px;font-size:.88em;overflow-wrap:anywhere}
+img{max-width:100%;height:auto;display:block}
+.skip{position:absolute;left:-999px;top:8px;background:var(--surface);padding:8px 12px;border-radius:8px;z-index:50}
+.skip:focus{left:16px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+
+/* Top bar */
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 84%,transparent);
+  backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid var(--line2)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);font:650 17px/1 var(--display);letter-spacing:-.02em}
+.brand:hover{text-decoration:none}
+.brand img{width:30px;height:30px;flex:none}
+.links{margin-left:auto;display:flex;align-items:center;gap:2px}
+.links a{color:var(--text2);font-size:14px;font-weight:500;padding:7px 12px;border-radius:999px;white-space:nowrap}
+.links a:hover{color:var(--text);background:var(--hover);text-decoration:none}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:12px;font-size:15px;font-weight:600;
+  border:1px solid var(--line);background:var(--surface);color:var(--text);box-shadow:var(--shadow);white-space:nowrap}
+.btn:hover{text-decoration:none;background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
+.btn.primary:hover{background:color-mix(in srgb,var(--accent) 88%,var(--text))}
+.btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Hero */
+.hero{padding:72px 0 28px;text-align:center}
+.appicon{width:88px;height:88px;margin:0 auto 18px;filter:drop-shadow(0 10px 24px rgba(214,64,42,.28))}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--muted);padding:5px 12px;
+  border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+h1{font:700 clamp(40px,7vw,68px)/1.02 var(--display);letter-spacing:-.045em;margin:22px 0 0}
+h1 em{font-style:normal;color:var(--accent)}
+.lead{font-size:clamp(17px,2.2vw,19px);color:var(--text2);max-width:660px;margin:20px auto 0}
+.ctas{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:30px}
+.fine{font-size:13.5px;color:var(--muted);margin:16px 0 0}
+
+/* Hero stage: the real window, with a reminder arriving over it */
+.stage{position:relative;max-width:1000px;margin:26px auto 0}
+.stage .win{width:100%;filter:drop-shadow(0 20px 40px rgba(18,18,17,.10))}
+.stage .note{position:absolute;right:-8px;top:2%;width:min(360px,44%)}
+.caption{font-size:13px;color:var(--muted);text-align:center;margin:8px 0 0}
+
+/* A macOS-style notification, drawn in HTML: the text is exactly what Cadence sends */
+.note{background:var(--panel);border:1px solid var(--panel-line);border-radius:18px;box-shadow:var(--pop);
+  backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);padding:12px 14px 12px;text-align:left;
+  animation:arrive .6s cubic-bezier(.2,.9,.3,1.2) .5s both}
+.note .head{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.note .head img{width:20px;height:20px}
+.note .head b{font-weight:600;color:var(--text2);letter-spacing:.01em}
+.note .head span{margin-left:auto}
+.note h4{margin:6px 0 1px;font:650 14px/1.3 var(--sans)}
+.note p{margin:0;font-size:13.5px;line-height:1.35;color:var(--text2)}
+.note .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.note .acts span{display:block;text-align:center;font-size:13px;font-weight:600;padding:7px 0;border-radius:9px;background:var(--chip);color:var(--text)}
+@keyframes arrive{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+
+/* Sections */
+section{padding:84px 0 0}
+.kicker{font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.02em;margin:0 0 8px}
+h2{font:700 clamp(28px,4vw,38px)/1.12 var(--display);letter-spacing:-.035em;margin:0}
+.intro{color:var(--text2);max-width:680px;margin:12px 0 0;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 22px 24px;box-shadow:var(--shadow)}
+.card h3{font:650 17px/1.3 var(--sans);letter-spacing:-.015em;margin:12px 0 6px}
+.card p{margin:0;color:var(--text2);font-size:15px}
+.ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font:700 15px/1 var(--sans)}
+.ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Two-column feature rows */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-top:8px}
+.split.flip .media{order:-1}
+.split .media{display:flex;justify-content:center}
+.ticks{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px}
+.ticks li{position:relative;padding-left:30px;color:var(--text2);font-size:15.5px}
+.ticks li::before{content:"";position:absolute;left:0;top:.18em;width:20px;height:20px;border-radius:50%;background:var(--accent-soft)}
+.ticks li::after{content:"";position:absolute;left:7px;top:calc(.18em + 5px);width:5px;height:9px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ticks b{color:var(--text);font-weight:600}
+.wide{margin-top:32px}
+.wide img{width:100%;filter:drop-shadow(0 20px 40px rgba(18,18,17,.10))}
+
+/* The menu bar panel, drawn in HTML from the app's layout. Click a habit to check it off, as in the app. */
+.mb{width:340px;max-width:100%}
+.mb .bar{display:flex;justify-content:center;margin-bottom:8px}
+.mb .item{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:7px;background:var(--chip);font-size:13px;font-weight:500;color:var(--text)}
+.mb .item svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+.panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:14px;box-shadow:var(--pop);
+  backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);font-size:13px;user-select:none;-webkit-user-select:none}
+.panel .hd{padding:14px 16px 12px}
+.panel .hd .row1{display:flex;align-items:baseline}
+.panel .hd .row1 b{font-size:14px}
+.panel .hd .row1 span{margin-left:auto;color:var(--muted)}
+.panel .lbl{color:var(--muted);margin-top:8px}
+.panel .count{font:700 30px/1.1 var(--display);margin-top:2px;font-variant-numeric:tabular-nums}
+.panel .count small{font-size:18px;font-weight:600;color:var(--muted)}
+.panel .prog{height:6px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden}
+.panel .prog i{display:block;height:100%;width:0;background:var(--blue);border-radius:3px;transition:width .25s,background .25s}
+.panel .sum{margin-top:10px}
+.panel .rule{height:1px;background:var(--panel-line);margin:0 16px}
+.panel ul{list-style:none;margin:0;padding:8px}
+.panel li{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer}
+.panel li:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
+.panel li .ck{width:18px;height:18px;border-radius:50%;border:1.6px solid var(--muted);flex:none;display:grid;place-items:center;transition:background .15s,border-color .15s}
+.panel li .em{font-size:17px;width:22px;text-align:center;flex:none}
+.panel li .tx{min-width:0;flex:1}
+.panel li .tx b{display:block;font-weight:400;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel li .tx span{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel li .fl{font-size:11.5px;font-weight:650;color:var(--flame);flex:none}
+.panel li.done .ck{background:var(--good);border-color:var(--good)}
+.panel li.done .ck::after{content:"";width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.panel li.done .tx b{text-decoration:line-through;color:var(--muted)}
+.panel li.done .tx span{color:var(--good)}
+.panel li.late .ck{border-color:var(--bad)}
+.panel li.late .tx span{color:var(--bad)}
+.panel .ft{display:flex;align-items:center;gap:8px;padding:12px}
+.panel .ft .dots{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--muted);display:grid;place-items:center;color:var(--muted);font-size:10px;letter-spacing:-1px}
+.panel .ft span.pill{padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--text) 8%,transparent);font-size:13px}
+.panel .ft span.pill:last-child{margin-left:auto}
+.hint{font-size:13px;color:var(--muted);text-align:center;margin:12px 0 0}
+
+/* Timeline of one habit's reminders */
+.timeline{list-style:none;margin:22px 0 0;padding:0;position:relative}
+.timeline::before{content:"";position:absolute;left:52px;top:10px;bottom:10px;width:2px;background:var(--line)}
+.timeline li{display:grid;grid-template-columns:44px 1fr;gap:20px;align-items:start;padding:7px 0;position:relative}
+.timeline time{font:600 13px/1.5 var(--mono);color:var(--muted);text-align:right}
+.timeline li::after{content:"";position:absolute;left:48px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--muted)}
+.timeline li.due::after{border-color:var(--accent);background:var(--accent)}
+.timeline li.ok::after{border-color:var(--good);background:var(--good)}
+.timeline div{font-size:15px;color:var(--text2);padding-left:6px}
+.timeline b{color:var(--text);font-weight:600}
+
+/* Install */
+.steps{list-style:none;margin:28px 0 0;padding:0;counter-reset:s;display:grid;gap:14px}
+.steps>li{counter-increment:s;position:relative;background:var(--surface);border:1px solid var(--line);
+  border-radius:16px;padding:20px 22px 22px 70px;box-shadow:var(--shadow);min-width:0}
+.steps>li::before{content:counter(s);position:absolute;left:22px;top:18px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  background:var(--chip);color:var(--text2);font:650 14px/1 var(--sans)}
+.steps h3{font:650 17px/1.3 var(--sans);letter-spacing:-.015em;margin:3px 0 0}
+.steps p{margin:4px 0 0;color:var(--text2);font-size:15px}
+.code{position:relative;margin:12px 0 0;min-width:0}
+.code pre{margin:0;padding:13px 16px;padding-right:76px;background:var(--chip);border-radius:11px;overflow-x:auto;line-height:1.6;color:var(--text);white-space:pre}
+.code pre.wrapme{white-space:pre-wrap;word-break:break-word}
+.copy{position:absolute;top:7px;right:7px;height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface);
+  color:var(--text2);font:500 12.5px/1 var(--sans);cursor:pointer}
+.copy:hover{color:var(--text)}
+.or{font-size:13.5px;font-weight:600;color:var(--muted);margin:16px 0 0}
+.more{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+
+/* Limits */
+.limits{margin:28px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,1fr);gap:14px 32px}
+.limits li{padding-left:28px;position:relative;color:var(--text2);font-size:15px}
+.limits li::before{content:"";position:absolute;left:0;top:.2em;width:18px;height:18px;border-radius:50%;background:var(--chip)}
+.limits li::after{content:"";position:absolute;left:6px;top:calc(.2em + 8px);width:6px;height:2px;border-radius:1px;background:var(--muted)}
+.limits b{color:var(--text);font-weight:600}
+
+footer{margin-top:88px;border-top:1px solid var(--line2);padding:28px 0 calc(40px + env(safe-area-inset-bottom));font-size:13.5px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer p{margin:0}
+
+@media (max-width:860px){
+  .grid{grid-template-columns:1fr 1fr}
+  .split{grid-template-columns:1fr;gap:28px}
+  .split.flip .media{order:0}
+  .limits{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .top .wrap{height:54px;gap:12px}
+  .links a.hide-s{display:none}
+  .links a{padding:7px 9px}
+  .hero{padding:44px 0 20px}
+  .appicon{width:72px;height:72px}
+  .grid{grid-template-columns:1fr}
+  section{padding-top:60px}
+  .stage .note{position:relative;right:auto;top:auto;width:auto;margin:-8px 4px 0}
+  .steps>li{padding:18px 16px 20px}
+  .steps>li::before{position:static;margin-bottom:10px}
+  .btn{height:46px}
+  .code pre{white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media (prefers-reduced-motion:reduce){.note{animation:none}.panel .prog i,.panel li .ck{transition:none}}
+</style></head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./" aria-label="Cadence, home"><img src="img/icon.png" alt="" width="30" height="30">Cadence</a>
+  <nav class="links" aria-label="On this page">
+    <a class="hide-s" href="#how">How it works</a>
+    <a class="hide-s" href="#reminders">Reminders</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/parth-koshta/cadence">GitHub</a>
+  </nav>
+</div></header>
+
+<main id="main">
+<div class="wrap">
+  <div class="hero">
+    <img class="appicon" src="img/icon.png" alt="Cadence app icon" width="88" height="88">
+    <span class="eyebrow">Free and open source · for macOS</span>
+    <h1>Habits with a <em>deadline</em>.</h1>
+    <p class="lead">Cadence is a small habit app for your Mac. Add the things you want to do every day, and a time each one should be done by. If one isn’t checked off by then, Cadence reminds you, and keeps reminding you until it’s done.</p>
+    <div class="ctas">
+      <a class="btn primary" href="#install">Install it<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg></a>
+      <a class="btn" href="https://github.com/parth-koshta/cadence">See the code</a>
+    </div>
+    <p class="fine">Lives in your menu bar. No account, no cloud, no subscription.</p>
+  </div>
+
+  <div class="stage">
+    <img class="win" src="img/today.png" width="1918" height="1364" alt="Cadence's Today window: six habits for the day, one done, one overdue, the rest due later with time left.">
+    <div class="note" role="img" aria-label="A Cadence reminder: Take vitamins isn't done yet, with Mark done and Snooze buttons">
+      <div class="head"><img src="img/icon.png" alt="" width="20" height="20"><b>CADENCE</b><span>now</span></div>
+      <h4>💊 Take vitamins isn’t done yet</h4>
+      <p>You planned to finish this by 10:00 AM. Do it now, then tap Mark done.</p>
+      <div class="acts"><span>Mark done</span><span>Snooze 15 min</span></div>
+    </div>
+  </div>
+  <p class="caption">The real app, with made-up habits.</p>
+
+  <section id="how" aria-labelledby="how-h">
+    <p class="kicker">How it works</p>
+    <h2 id="how-h">Pick a habit. Pick a time. Do it by then.</h2>
+    <p class="intro">Most habit apps count streaks and hope you remember. Cadence gives every habit a deadline and won’t let it slip by quietly.</p>
+    <div class="grid">
+      <div class="card"><div class="ico">1</div>
+        <h3>Add a habit</h3><p>A name, an emoji, a <b>complete-by</b> time and the days it repeats. Drink water by 8 PM, every day. Workout by 7 PM, on weekdays.</p></div>
+      <div class="card"><div class="ico">2</div>
+        <h3>Check it off</h3><p>One click in the menu bar, or <b>Mark done</b> right on the reminder. The menu bar shows how many are left today.</p></div>
+      <div class="card"><div class="ico">3</div>
+        <h3>Miss it, get nudged</h3><p>When the time passes and it isn’t done, a reminder arrives. Then another, every 15, 30 or 60 minutes, until you do it.</p></div>
+    </div>
+  </section>
+
+  <section id="menubar" aria-labelledby="menubar-h">
+    <div class="split">
+      <div>
+        <p class="kicker">In your menu bar</p>
+        <h2 id="menubar-h">Today’s list is one click away.</h2>
+        <p class="intro">Cadence is a normal Mac app with a window, and it also lives in your menu bar, so today’s habits are always one click away.</p>
+        <ul class="ticks">
+          <li><b>The icon counts down</b> how many habits are left today. It turns to a warning when one is overdue, and to a tick when you’re done.</li>
+          <li><b>Click a habit to check it off.</b> Click again to undo.</li>
+          <li><b>Overdue habits turn red</b> and show how late they are. The Dock icon shows a badge too.</li>
+        </ul>
+      </div>
+      <div class="media">
+        <div class="mb" id="mb">
+          <div class="bar"><span class="item" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="3 2.2"/></svg><span id="mb-left">5</span></span></div>
+          <div class="panel" role="group" aria-label="Cadence menu bar panel, a working demo">
+            <div class="hd">
+              <div class="row1"><b>Cadence</b><span id="mb-date">Fri, Nov 27</span></div>
+              <div class="lbl">Done today</div>
+              <div class="count"><span id="mb-done">1</span> <small>of <span id="mb-total">6</span></small></div>
+              <div class="prog"><i id="mb-prog"></i></div>
+              <div class="sum" id="mb-sum"></div>
+            </div>
+            <div class="rule"></div>
+            <ul id="mb-list"></ul>
+            <div class="rule"></div>
+            <div class="ft" aria-hidden="true"><span class="dots">•••</span><span class="pill">Add habit</span><span class="pill">Open Cadence</span></div>
+          </div>
+          <p class="hint">Try it: click a habit to check it off.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reminders" aria-labelledby="reminders-h">
+    <div class="split flip">
+      <div>
+        <p class="kicker">Reminders</p>
+        <h2 id="reminders-h">Reminders that don’t give up.</h2>
+        <p class="intro">Here’s one habit, <b>Read 20 pages by 10 PM</b>, with a heads-up 30 minutes before and a nudge every 30 minutes after.</p>
+        <ul class="timeline">
+          <li><time>9:30</time><div><b>Coming up:</b> 30 minutes to go.</div></li>
+          <li class="due"><time>10:00</time><div><b>Not done yet.</b> With <b>Mark done</b> and <b>Snooze 15 min</b> buttons.</div></li>
+          <li><time>10:30</time><div><b>Still waiting:</b> overdue by 30 minutes.</div></li>
+          <li class="ok"><time>10:41</time><div><b>Marked done.</b> The rest of today’s reminders are cancelled.</div></li>
+        </ul>
+      </div>
+      <div class="media">
+        <ul class="ticks" style="margin:0">
+          <li><b>Heads-up before</b> the deadline if you want one: 10, 15, 30 or 60 minutes ahead.</li>
+          <li><b>Nudges after it</b> every 15, 30 or 60 minutes, up to six more times, and never past midnight.</li>
+          <li><b>Mark done or snooze</b> right from the notification, without opening the app.</li>
+          <li><b>Arrives even when Cadence is closed.</b> Reminders are handed to macOS three days ahead.</li>
+          <li><b>Stays on screen</b> until you act on it, if you set Cadence’s alert style to Persistent.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="streaks" aria-labelledby="streaks-h">
+    <p class="kicker">Streaks and history</p>
+    <h2 id="streaks-h">See how it’s going.</h2>
+    <p class="intro">Every habit has its current and best streak, how often you did it in the last 30 days, and a 12-week grid. Click a past day to fix a missed check-off.</p>
+    <div class="wide"><img src="img/habits.png" width="1944" height="1384" loading="lazy" alt="Cadence's Habits window: a meditation habit with a 24-day streak, best streak 29 days, 93% over the last 30 days, and a 12-week grid that's mostly green."></div>
+  </section>
+
+  <section id="private" aria-labelledby="private-h">
+    <p class="kicker">Private by design</p>
+    <h2 id="private-h">Your habits stay on your Mac.</h2>
+    <div class="grid">
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/></svg></div>
+        <h3>One file, on your Mac</h3><p>Everything is in <code>habits.json</code> in your Library folder. Copy it to back up your habits and history.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16"/><path d="M8.5 8.6A6 6 0 0 0 6 13.5c0 3.1 2.6 5.5 6 5.5 1.5 0 2.9-.5 4-1.3M12 4c.9 0 1.8.2 2.6.5M18 13.5c0-1.2-.4-2.4-1-3.4"/></svg></div>
+        <h3>No account, no cloud</h3><p>No sign-up, no server and no analytics. Cadence never goes online.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8L4.5 12l4 4M15.5 8l4 4-4 4M13.5 5l-3 14"/></svg></div>
+        <h3>Open source</h3><p>Every line is on <a href="https://github.com/parth-koshta/cadence">GitHub</a> under the MIT licence: about 1,500 lines of SwiftUI, with no dependencies.</p></div>
+    </div>
+  </section>
+
+  <section id="install" aria-labelledby="install-h">
+    <p class="kicker">Install</p>
+    <h2 id="install-h">Build it on your Mac in two minutes.</h2>
+    <p class="intro">You need macOS 13 or later and Apple’s free command line tools. One script compiles Cadence, puts it in Applications and opens it.</p>
+    <ol class="steps">
+      <li><h3>Get the Mac’s command line tools</h3><p>Once, if you’ve never installed them. Click Install when it asks.</p>
+        <div class="code"><pre>xcode-select --install</pre></div></li>
+      <li><h3>Get Cadence and build it</h3><p>Into any folder you like.</p>
+        <div class="code"><pre>git clone https://github.com/parth-koshta/cadence.git ~/projects/cadence
+cd ~/projects/cadence
+./build.sh</pre></div>
+        <p class="or">Or let Claude Code do it</p>
+        <div class="code"><pre class="wrapme">Clone https://github.com/parth-koshta/cadence, build it with ./build.sh and open it. Tell me when to allow notifications.</pre></div></li>
+      <li><h3>Allow notifications</h3><p>Click <b>Allow</b> when macOS asks. Then in Cadence, Settings → <b>Send a test reminder</b>. For reminders that stay on screen, set the alert style to <b>Persistent</b> in System Settings → Notifications → Cadence.</p></li>
+      <li><h3>Add your first habit</h3><p>Press <b>⌘N</b>, or pick a starter habit from the menu bar. To update later, run <code>git pull</code> and <code>./build.sh</code> again.</p></li>
+    </ol>
+    <div class="more">
+      <a class="btn" href="https://github.com/parth-koshta/cadence#readme">Full guide (README)</a>
+      <a class="btn" href="https://github.com/parth-koshta/cadence/issues">Report a problem</a>
+    </div>
+  </section>
+
+  <section id="limits" aria-labelledby="limits-h">
+    <p class="kicker">Good to know</p>
+    <h2 id="limits-h">What it doesn’t do (yet).</h2>
+    <ul class="limits">
+      <li><b>Mac only.</b> No iPhone app and no sync between devices.</li>
+      <li><b>You build it yourself</b> with one script. There’s no signed download yet.</li>
+      <li><b>Open it every few days.</b> Reminders are scheduled three days ahead; Cadence opens at login by default to keep them topped up.</li>
+      <li><b>Daily habits on chosen weekdays.</b> No “three times a week, any day” or counting habits yet.</li>
+    </ul>
+  </section>
+</div>
+</main>
+
+<footer><div class="wrap">
+  <p>Cadence · <a href="https://github.com/parth-koshta/cadence/blob/main/LICENSE">MIT licence</a> · Made for the Mac.</p>
+  <p>This site has no trackers and no cookies, and loads nothing from anywhere else.</p>
+</div></footer>
+
+<script>
+// Copy buttons on the commands
+if(navigator.clipboard) document.querySelectorAll('.code').forEach(box=>{
+  const b=document.createElement('button'); b.className='copy'; b.type='button'; b.textContent='Copy';
+  b.onclick=async()=>{ try{ await navigator.clipboard.writeText(box.querySelector('pre').innerText.trim()); b.textContent='Copied'; }
+    catch(e){ b.textContent='Select and copy'; } setTimeout(()=>{ b.textContent='Copy'; },1800); };
+  box.appendChild(b); });
+
+// The menu bar panel demo: the same rules as the app (status, captions, summary), on today's date at 10:14 AM.
+(()=>{
+  const now=new Date(); now.setHours(10,14,0,0);
+  const habits=[
+    {e:'🧘',n:'Meditate 10 minutes',h:9,s:24,d:true},
+    {e:'💊',n:'Take vitamins',h:10,s:6,d:false},
+    {e:'🎸',n:'Guitar practice',h:18,s:4,d:false},
+    {e:'🏃',n:'Workout',h:19,s:9,d:false},
+    {e:'💧',n:'Drink 8 glasses of water',h:20,s:12,d:false},
+    {e:'📖',n:'Read 20 pages',h:22,s:15,d:false}];
+  const $=id=>document.getElementById(id), list=$('mb-list');
+  const t=h=>new Date(now.getFullYear(),now.getMonth(),now.getDate(),h).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  const dur=m=>m<60?`${m}m`:(m%60?`${Math.floor(m/60)}h ${m%60}m`:`${m/60}h`);
+  const mins=h=>Math.round((new Date(now).setHours(h,0,0,0)-now)/60000);
+  $('mb-date').textContent=now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  const draw=()=>{
+    list.textContent='';
+    habits.forEach((x,i)=>{
+      const left=mins(x.h), late=!x.d&&left<=0;
+      const li=document.createElement('li'); li.className=x.d?'done':(late?'late':''); li.tabIndex=0;
+      li.setAttribute('role','checkbox'); li.setAttribute('aria-checked',x.d);
+      const cap=x.d?'Done for today':(late?`Overdue by ${dur(-left)} · was due ${t(x.h)}`:`Due by ${t(x.h)} · ${dur(left)} left`);
+      const streak=x.s+(x.d&&i>0?1:0);
+      li.innerHTML=`<span class="ck"></span><span class="em">${x.e}</span><span class="tx"><b></b><span></span></span><span class="fl">🔥${streak}</span>`;
+      li.querySelector('b').textContent=x.n; li.querySelector('.tx span').textContent=cap;
+      const flip=()=>{ x.d=!x.d; draw(); list.children[i].focus(); };
+      li.onclick=flip; li.onkeydown=ev=>{ if(ev.key===' '||ev.key==='Enter'){ ev.preventDefault(); flip(); } };
+      list.appendChild(li);
+    });
+    const done=habits.filter(x=>x.d).length, total=habits.length, over=habits.filter(x=>!x.d&&mins(x.h)<=0).length, rest=total-done;
+    $('mb-done').textContent=done; $('mb-total').textContent=total; $('mb-left').textContent=rest||'✓';
+    const p=$('mb-prog'); p.style.width=(done/total*100)+'%'; p.style.background=rest?'':'var(--good)';
+    const sum=$('mb-sum'), next=habits.find(x=>!x.d);
+    sum.textContent=!rest?`All ${total} done. Nice work.`:(over?`${over} overdue · ${rest} left today`:`Next: ${next.n} by ${t(next.h)}`);
+    sum.style.color=over&&rest?'var(--bad)':(!rest?'var(--good)':'var(--muted)');
+  };
+  draw();
+})();
+</script>
+</body></html>

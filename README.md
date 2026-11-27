@@ -6,6 +6,8 @@ reminding you until it's done.
 
 It lives in your menu bar (like Margin) and also has a full window.
 
+Website: <https://parth-koshta.github.io/cadence/>
+
 ## Install
 
 You need Apple's free command-line tools. If you've never installed them, run this once:
@@ -75,6 +77,7 @@ Quit Cadence from the ⋯ menu in its menu bar panel, then delete `/Applications
 
 ```
 Package.swift                  Swift package (macOS 13+)
+docs/                          the website (GitHub Pages, published by .github/workflows/website.yml)
 build.sh                       build → package → sign → install
 Resources/Info.plist           app bundle settings
 Resources/AppIcon.png          app icon (converted to .icns by build.sh)
