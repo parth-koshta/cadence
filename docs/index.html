@@ -9,11 +9,15 @@
 <meta property="og:title" content="Cadence: habits with a deadline, on your Mac">
 <meta property="og:description" content="Add your daily habits with a complete-by time. If one isn't done by then, Cadence reminds you, and keeps reminding you until it is.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="img/today.png">
+<meta property="og:image" content="https://parth-koshta.github.io/cadence/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="img/icon.png">
 <link rel="apple-touch-icon" href="img/icon.png">
 <!-- Cadence's project website, published from this folder by .github/workflows/website.yml (and to agent.cloud).
      No trackers, no cookies, nothing loaded from anywhere else. The screenshots are the real app with made-up habits. -->
+<script>document.documentElement.classList.add("js")</script>
 <style>
 /* Design tokens shared with Margin's website; Cadence's accent is the coral of its icon. Light by default, dark with the system. */
 :root{color-scheme:light;
@@ -75,17 +79,19 @@ img{max-width:100%;height:auto;display:block}
 
 /* Hero */
 .hero{padding:72px 0 28px;text-align:center}
-.appicon{width:88px;height:88px;margin:0 auto 18px;filter:drop-shadow(0 10px 24px rgba(214,64,42,.28))}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--muted);padding:5px 12px;
   border:1px solid var(--line);border-radius:999px;background:var(--surface)}
 h1{font:700 clamp(40px,7vw,68px)/1.02 var(--display);letter-spacing:-.045em;margin:22px 0 0}
-h1 em{font-style:normal;color:var(--accent)}
+h1 em{font-style:normal;position:relative;white-space:nowrap;color:var(--accent);
+  background:linear-gradient(100deg,var(--accent),var(--flame));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+h1 em svg{position:absolute;left:0;bottom:-.1em;width:100%;height:.2em;overflow:visible}
+h1 em path{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round;stroke-dasharray:1;animation:draw .7s var(--e) 1s backwards}
 .lead{font-size:clamp(17px,2.2vw,19px);color:var(--text2);max-width:660px;margin:20px auto 0}
 .ctas{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:30px}
 .fine{font-size:13.5px;color:var(--muted);margin:16px 0 0}
 
 /* Hero stage: the real window, with a reminder arriving over it */
-.stage{position:relative;max-width:1000px;margin:26px auto 0}
+.stage{position:relative;max-width:1000px;margin:26px auto 0;perspective:1400px}
 .stage .win{width:100%;filter:drop-shadow(0 20px 40px rgba(18,18,17,.10))}
 .stage .note{position:absolute;right:-8px;top:2%;width:min(360px,44%)}
 .caption{font-size:13px;color:var(--muted);text-align:center;margin:8px 0 0}
@@ -93,7 +99,7 @@ h1 em{font-style:normal;color:var(--accent)}
 /* A macOS-style notification, drawn in HTML: the text is exactly what Cadence sends */
 .note{background:var(--panel);border:1px solid var(--panel-line);border-radius:18px;box-shadow:var(--pop);
   backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);padding:12px 14px 12px;text-align:left;
-  animation:arrive .6s cubic-bezier(.2,.9,.3,1.2) .5s both}
+}
 .note .head{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
 .note .head img{width:20px;height:20px}
 .note .head b{font-weight:600;color:var(--text2);letter-spacing:.01em}
@@ -102,7 +108,6 @@ h1 em{font-style:normal;color:var(--accent)}
 .note p{margin:0;font-size:13.5px;line-height:1.35;color:var(--text2)}
 .note .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .note .acts span{display:block;text-align:center;font-size:13px;font-weight:600;padding:7px 0;border-radius:9px;background:var(--chip);color:var(--text)}
-@keyframes arrive{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
 
 /* Sections */
 section{padding:84px 0 0}
@@ -110,7 +115,13 @@ section{padding:84px 0 0}
 h2{font:700 clamp(28px,4vw,38px)/1.12 var(--display);letter-spacing:-.035em;margin:0}
 .intro{color:var(--text2);max-width:680px;margin:12px 0 0;font-size:17px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 22px 24px;box-shadow:var(--shadow)}
+.card{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 22px 24px;box-shadow:var(--shadow);
+  transition:transform .25s,box-shadow .25s,border-color .25s}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),var(--accent-soft),transparent 70%)}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(18,18,17,.09);border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
+.card:hover::before{opacity:1}
+.card>*{position:relative}
 .card h3{font:650 17px/1.3 var(--sans);letter-spacing:-.015em;margin:12px 0 6px}
 .card p{margin:0;color:var(--text2);font-size:15px}
 .ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font:700 15px/1 var(--sans)}
@@ -129,8 +140,14 @@ h2{font:700 clamp(28px,4vw,38px)/1.12 var(--display);letter-spacing:-.035em;marg
 .wide img{width:100%;filter:drop-shadow(0 20px 40px rgba(18,18,17,.10))}
 
 /* The menu bar panel, drawn in HTML from the app's layout. Click a habit to check it off, as in the app. */
-.mb{width:340px;max-width:100%}
-.mb .bar{display:flex;justify-content:center;margin-bottom:8px}
+.mb{position:relative;width:340px;max-width:100%}
+.mb::before{content:"";position:absolute;inset:8% -14% 4%;z-index:-1;border-radius:50%;filter:blur(46px);opacity:.55;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--flame) 55%,transparent),transparent),radial-gradient(closest-side at 70% 70%,color-mix(in srgb,var(--accent) 50%,transparent),transparent)}
+.mbar{display:flex;align-items:center;justify-content:flex-end;gap:12px;height:30px;padding:0 12px;margin-bottom:8px;border-radius:10px;
+  background:var(--panel);border:1px solid var(--panel-line);font-size:12.5px;font-weight:500;color:var(--text)}
+.mbar .sys{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.mbar .bat{width:23px}.mbar .bat .fill{fill:currentColor;stroke:none}
+.mbar .item{margin-right:auto;background:color-mix(in srgb,var(--text) 10%,transparent)}
 .mb .item{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:7px;background:var(--chip);font-size:13px;font-weight:500;color:var(--text)}
 .mb .item svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
 .panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:14px;box-shadow:var(--pop);
@@ -150,6 +167,9 @@ h2{font:700 clamp(28px,4vw,38px)/1.12 var(--display);letter-spacing:-.035em;marg
 .panel li{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer}
 .panel li:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
 .panel li .ck{width:18px;height:18px;border-radius:50%;border:1.6px solid var(--muted);flex:none;display:grid;place-items:center;transition:background .15s,border-color .15s}
+.panel li .ck.pop{animation:ckpop .45s cubic-bezier(.3,1.7,.5,1)}
+.panel .count.bump{animation:bump .4s var(--e)}
+.cf{position:absolute;z-index:5;width:7px;height:11px;border-radius:2px;pointer-events:none;animation:cf 1.1s cubic-bezier(.1,.7,.3,1) forwards}
 .panel li .em{font-size:17px;width:22px;text-align:center;flex:none}
 .panel li .tx{min-width:0;flex:1}
 .panel li .tx b{display:block;font-weight:400;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -172,7 +192,10 @@ h2{font:700 clamp(28px,4vw,38px)/1.12 var(--display);letter-spacing:-.035em;marg
 .timeline::before{content:"";position:absolute;left:52px;top:10px;bottom:10px;width:2px;background:var(--line)}
 .timeline li{display:grid;grid-template-columns:44px 1fr;gap:20px;align-items:start;padding:7px 0;position:relative}
 .timeline time{font:600 13px/1.5 var(--mono);color:var(--muted);text-align:right}
-.timeline li::after{content:"";position:absolute;left:48px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--muted)}
+.timeline li::after{content:"";position:absolute;left:48px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--muted);transition:transform .3s,box-shadow .3s}
+.timeline.live li{opacity:.4;transition:opacity .35s}
+.timeline.live li.on,.timeline.live li.past{opacity:1}
+.timeline.live li.on::after{transform:scale(1.3);box-shadow:0 0 0 6px var(--accent-soft)}
 .timeline li.due::after{border-color:var(--accent);background:var(--accent)}
 .timeline li.ok::after{border-color:var(--good);background:var(--good)}
 .timeline div{font-size:15px;color:var(--text2);padding-left:6px}
@@ -227,11 +250,194 @@ footer p{margin:0}
   .btn{height:46px}
   .code pre{white-space:pre-wrap;overflow-wrap:anywhere}
 }
-@media (prefers-reduced-motion:reduce){.note{animation:none}.panel .prog i,.panel li .ck{transition:none}}
+
+/* ---- Motion and graphics. Everything below is decoration: the page reads the same with it off. ---- */
+:root{--e:cubic-bezier(.2,.7,.2,1);--wall:linear-gradient(145deg,#ffe1cf,#ffc4b0 45%,#f5a9bd)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wall:linear-gradient(145deg,#3b1d18,#4b1f25 50%,#2b1832)}}
+:root[data-theme="dark"]{--wall:linear-gradient(145deg,#3b1d18,#4b1f25 50%,#2b1832)}
+main{position:relative;z-index:0}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes pop{from{transform:scale(0)}}
+@keyframes beat{0%,14%,100%{transform:none}7%{transform:scale(1.28)}}
+@keyframes ping{from{transform:scale(1);opacity:.5}to{transform:scale(2.1);opacity:0}}
+@keyframes drift{to{transform:translate(6%,8%) scale(1.12)}}
+@keyframes slide{to{transform:translateX(-50%)}}
+@keyframes blink{50%{border-color:transparent}}
+@keyframes ckpop{0%{transform:scale(.5)}60%{transform:scale(1.3)}}
+@keyframes bump{40%{transform:scale(1.12)}}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+
+/* Scroll progress, under the top bar */
+.top .bar{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--flame),var(--accent));transform-origin:0 50%;transform:scaleX(var(--p,0))}
+
+/* Soft colour behind the hero */
+.aura{position:absolute;inset:0 0 auto;height:860px;overflow:hidden;z-index:-1;pointer-events:none}
+.aura i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;animation:drift 16s ease-in-out infinite alternate}
+.aura .a1{width:520px;height:420px;left:calc(50% - 560px);top:-120px;background:radial-gradient(closest-side,#ffb27a,transparent)}
+.aura .a2{width:560px;height:460px;left:calc(50% + 40px);top:-60px;background:radial-gradient(closest-side,#ff8d7a,transparent);animation-duration:21s;animation-direction:alternate-reverse}
+.aura .dots{position:absolute;inset:0;background-image:radial-gradient(color-mix(in srgb,var(--text) 16%,transparent) 1px,transparent 1.6px);background-size:22px 22px;
+  -webkit-mask-image:radial-gradient(ellipse 58% 52% at 50% 26%,#000 10%,transparent 72%);mask-image:radial-gradient(ellipse 58% 52% at 50% 26%,#000 10%,transparent 72%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .aura i{opacity:.22}}
+:root[data-theme="dark"] .aura i{opacity:.22}
+
+/* The icon, drawn live: three beats, then the tick */
+.mark{position:relative;width:88px;height:88px;margin:0 auto 20px}
+.mark i{position:absolute;inset:0;border-radius:22.5%;border:1.5px solid var(--accent);opacity:0;animation:ping 3.4s cubic-bezier(.2,.6,.3,1) 1.6s infinite}
+.mark i+i{animation-delay:3.3s}
+.logo{position:relative;display:block;width:100%;height:100%;filter:drop-shadow(0 10px 22px rgba(214,64,42,.32))}
+.logo .bt{transform-box:fill-box;transform-origin:center;animation:pop .5s cubic-bezier(.3,1.6,.5,1) backwards,beat 4.8s ease-in-out infinite}
+.logo .b1{animation-delay:.3s,2.6s}.logo .b2{animation-delay:.45s,2.76s}.logo .b3{animation-delay:.6s,2.92s}
+.logo .tk{stroke-dasharray:1;animation:draw .55s cubic-bezier(.6,0,.3,1) .8s backwards}
+
+/* Hero window: tips flat as you scroll to it; reminders arrive over it */
+.stage::before{content:"";position:absolute;inset:18% 6% -4%;z-index:-1;border-radius:50%;filter:blur(60px);opacity:.45;
+  background:linear-gradient(90deg,#ffb27a,#ff8d7a 55%,#f08aa5)}
+.js .stage .win{transform-origin:50% 100%;transform:translateY(calc(var(--t,0)*-58px)) rotateX(calc(var(--t,0)*10deg)) scale(calc(1 - var(--t,0)*.045));will-change:transform}
+.js .stage .note{opacity:0;transform:translateX(36px);transition:opacity .45s,transform .6s cubic-bezier(.2,.9,.3,1.15)}
+.js .stage .note.in{opacity:1;transform:none}
+.js .stage .note.gone{transform:scale(.94);transition-duration:.3s}
+.note p{min-height:2.7em}
+.note .acts span{transition:background .15s,color .15s,transform .15s}
+.note.press .acts span:first-child{background:var(--accent);color:var(--accent-ink);transform:scale(.96)}
+
+/* A strip of example habits */
+.strip{margin:34px 0 0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.strip .track{display:flex;gap:10px;width:max-content}
+.js .strip .track{animation:slide 46s linear infinite}
+.strip:hover .track{animation-play-state:paused}
+.strip span{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:14px;white-space:nowrap;box-shadow:var(--shadow)}
+.strip span b{font-weight:500}.strip span small{font-size:12.5px;color:var(--muted)}
+
+/* Reveal on scroll */
+.js .rv{opacity:0;translate:0 20px;transition:opacity .7s var(--e),translate .7s var(--e)}
+.js .rv.in{opacity:1;translate:none}
+.js .stag>*{opacity:0;translate:0 20px;transition:opacity .6s var(--e) calc(var(--i,0)*90ms),translate .6s var(--e) calc(var(--i,0)*90ms),transform .25s,box-shadow .25s,border-color .25s}
+.js .stag.in>*{opacity:1;translate:none}
+
+/* How it works: a small moving picture in each card */
+.demo{position:relative;height:124px;margin:-6px -6px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--line2);overflow:hidden;font-size:13px;user-select:none;-webkit-user-select:none}
+.num{font:650 12px/1 var(--sans);color:var(--accent);letter-spacing:.04em}
+.card .num+h3{margin-top:6px}
+.field{position:absolute;left:14px;right:14px;top:18px;height:38px;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:9px;background:var(--surface);border:1px solid var(--line)}
+.field .ty{overflow:hidden;white-space:nowrap;max-width:84px;border-right:2px solid var(--accent);padding-right:1px;font-size:14px;animation:d1type 7s infinite,blink .9s steps(1) infinite}
+.field .chip{margin-left:auto;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:12px;white-space:nowrap;animation:d1chip 7s infinite}
+.days{position:absolute;left:14px;right:14px;top:72px;display:flex;gap:6px}
+.days i{flex:1;height:28px;border-radius:8px;display:grid;place-items:center;font:600 11.5px/1 var(--sans);font-style:normal;background:var(--accent);color:var(--accent-ink);animation:d1day 7s infinite}
+.days i:nth-child(2){animation-delay:.1s}.days i:nth-child(3){animation-delay:.2s}.days i:nth-child(4){animation-delay:.3s}.days i:nth-child(5){animation-delay:.4s}.days i:nth-child(6){animation-delay:.5s}.days i:nth-child(7){animation-delay:.6s}
+@keyframes d1type{0%{max-width:0;animation-timing-function:steps(11,end)}24%,90%{max-width:84px;animation-timing-function:steps(11,end)}98%,100%{max-width:0}}
+@keyframes d1chip{0%,28%{opacity:0;transform:scale(.6)}33%{opacity:1;transform:scale(1.1)}36%,90%{opacity:1;transform:none}95%,100%{opacity:0}}
+@keyframes d1day{0%,40%{background:var(--chip);color:var(--muted)}45%,88%{background:var(--accent);color:var(--accent-ink)}93%,100%{background:var(--chip);color:var(--muted)}}
+
+.rows{position:absolute;left:14px;right:14px;top:14px;display:grid;gap:6px}
+.rows>div{display:flex;align-items:center;gap:9px;height:40px;padding:0 10px;border-radius:9px;background:var(--surface);border:1px solid var(--line)}
+.rows .ck{width:17px;height:17px;border-radius:50%;border:1.6px solid var(--muted);flex:none;display:grid;place-items:center}
+.rows .nm{position:relative;font-size:13.5px;white-space:nowrap}
+.rows .left{margin-left:auto;position:relative;font-size:11.5px;color:var(--muted);width:64px;height:16px;text-align:right}
+.rows .left b{position:absolute;right:0;top:0;font-weight:500}
+.rows .a .ck{background:var(--good);border-color:var(--good);animation:d2ck 6s infinite}
+.rows .a .ck::after{content:"";width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.rows .a .nm{color:var(--muted);animation:d2nm 6s infinite}
+.rows .a .nm::after{content:"";position:absolute;left:0;right:0;top:52%;height:1.5px;background:currentColor;transform-origin:0 50%;animation:d2strike 6s infinite}
+.rows .left .x{opacity:0;animation:d2x 6s infinite}.rows .left .y{color:var(--good);animation:d2y 6s infinite}
+.cursor{position:absolute;left:19px;top:30px;width:20px;height:20px;z-index:2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));opacity:0;animation:d2cur 6s infinite}
+@keyframes d2cur{0%{opacity:0;transform:translate(150px,74px)}8%{opacity:1}28%{transform:translate(0,0)}32%{transform:translate(0,0) scale(.82)}36%,48%{transform:translate(0,0);opacity:1}62%,100%{transform:translate(110px,84px);opacity:0}}
+@keyframes d2ck{0%,31%{background:transparent;border-color:var(--muted);transform:none}36%{background:var(--good);border-color:var(--good);transform:scale(1.3)}42%,90%{background:var(--good);border-color:var(--good);transform:none}96%,100%{background:transparent;border-color:var(--muted)}}
+@keyframes d2nm{0%,31%{color:var(--text)}36%,90%{color:var(--muted)}96%,100%{color:var(--text)}}
+@keyframes d2strike{0%,31%{transform:scaleX(0)}40%,90%{transform:scaleX(1)}96%,100%{transform:scaleX(0)}}
+@keyframes d2x{0%,31%{opacity:1}36%,90%{opacity:0}96%,100%{opacity:1}}
+@keyframes d2y{0%,31%{opacity:0}36%,90%{opacity:1}96%,100%{opacity:0}}
+
+.bell{position:absolute;left:14px;top:14px;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.bell svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform-origin:50% 10%;animation:d3bell 7s infinite}
+.toasts{position:absolute;left:58px;right:14px;top:14px;display:grid;gap:6px}
+.toasts div{display:flex;gap:8px;align-items:center;height:28px;padding:0 10px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:12px;white-space:nowrap;overflow:hidden}
+.toasts time{font:600 11px/1 var(--mono);color:var(--muted)}
+.toasts div:nth-child(1){animation:d3a 7s infinite}.toasts div:nth-child(2){animation:d3b 7s infinite}.toasts div:nth-child(3){animation:d3c 7s infinite}
+@keyframes d3a{0%,8%{opacity:0;transform:translateX(24px)}13%,90%{opacity:1;transform:none}95%,100%{opacity:0}}
+@keyframes d3b{0%,36%{opacity:0;transform:translateX(24px)}41%,90%{opacity:1;transform:none}95%,100%{opacity:0}}
+@keyframes d3c{0%,64%{opacity:0;transform:translateX(24px)}69%,90%{opacity:1;transform:none}95%,100%{opacity:0}}
+@keyframes d3bell{0%,8%,22%,36%,50%,64%,78%,100%{transform:none}10%,38%,66%{transform:rotate(16deg)}13%,41%,69%{transform:rotate(-13deg)}16%,44%,72%{transform:rotate(8deg)}19%,47%,75%{transform:rotate(-4deg)}}
+
+/* Reminders: a corner of a screen, with the notifications arriving in turn */
+.screen{position:relative;width:360px;max-width:100%;height:404px;border-radius:20px;background:var(--wall);border:1px solid var(--panel-line);box-shadow:var(--pop);overflow:hidden}
+.screen .sbar{display:flex;align-items:center;justify-content:flex-end;gap:10px;height:28px;padding:0 12px;font-size:12px;font-weight:600;color:var(--text);
+  background:color-mix(in srgb,var(--surface) 45%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.screen .sbar svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.screen .sbar span{font-variant-numeric:tabular-nums}
+.ncards{padding:10px 10px 0}
+.screen .note{border-radius:15px;padding:0 12px;margin:0;max-height:0;opacity:0;overflow:hidden;transform:translateX(30px);box-shadow:0 8px 22px rgba(18,18,17,.14);
+  transition:max-height .5s var(--e),opacity .4s,transform .55s cubic-bezier(.2,.9,.3,1.12),margin .5s var(--e),padding .5s var(--e)}
+.screen .note.in{max-height:170px;opacity:1;transform:none;margin-bottom:8px;padding:10px 12px}
+.screen .note.bye{opacity:0;transform:scale(.94)}
+.screen .note h4{font-size:13px}.screen .note p{font-size:12.5px;min-height:0}
+.screen .note:not(:first-child) .acts{display:none}
+.screen .note:not(:first-child){opacity:.86}
+.screen .note.bye:not(:first-child){opacity:0}
+.ndone{position:absolute;inset:28px 0 0;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;padding:0 24px;opacity:0;transform:scale(.9);transition:opacity .4s .25s,transform .5s cubic-bezier(.3,1.5,.5,1) .25s;pointer-events:none}
+.ndone.on{opacity:1;transform:none}
+.ndone .big{width:58px;height:58px;border-radius:50%;background:var(--good);display:grid;place-items:center;box-shadow:0 10px 26px color-mix(in srgb,var(--good) 45%,transparent);margin-bottom:6px}
+.ndone .big::after{content:"";width:13px;height:25px;border:solid #fff;border-width:0 4.5px 4.5px 0;border-radius:2px;transform:translateY(-3px) rotate(45deg)}
+.ndone b{font-size:16px}.ndone span{font-size:13px;color:var(--text2)}
+.ticks.cols{grid-template-columns:repeat(3,1fr);gap:16px 32px;margin-top:40px}
+
+/* Streaks: numbers that count up and a 12-week grid that fills in */
+.stats{display:flex;flex-wrap:wrap;gap:14px 34px;margin-top:26px}
+.stats div{min-width:84px}
+.stats b{display:block;font:700 42px/1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.stats div:first-child b{color:var(--flame)}
+.stats div>span{display:block;margin-top:6px;font-size:13.5px;color:var(--muted)}
+.heatcard{width:100%;max-width:430px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;box-shadow:var(--pop)}
+.heatcard .hc-top{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;font-size:14px}
+.heatcard .hc-top span{margin-left:auto;color:var(--muted);font-size:12.5px}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
+.heat i{display:block;aspect-ratio:1;border-radius:24%;background:var(--line)}
+.heat i.d{background:var(--good)}
+.heat i.t{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--good)}
+.js .heat i{scale:0;transition:scale .5s cubic-bezier(.3,1.5,.5,1) calc(var(--c)*55ms + var(--r)*16ms + .15s)}
+.js .rv.in .heat i{scale:1}
+.hc-leg{display:flex;gap:16px;margin-top:14px;font-size:12px;color:var(--muted)}
+.hc-leg span{display:inline-flex;align-items:center;gap:6px}
+.hc-leg i{width:11px;height:11px;border-radius:3px;background:var(--line)}
+.hc-leg i.d{background:var(--good)}.hc-leg i.t{background:var(--good);box-shadow:0 0 0 1.5px var(--surface),0 0 0 3px var(--good)}
+
+/* Commands look like a terminal */
+.code.term pre{padding-top:38px}
+.code.term::before{content:"";position:absolute;left:14px;top:14px;width:44px;height:10px;pointer-events:none;
+  background:radial-gradient(circle 5px at 5px 5px,#ff5f57 96%,transparent),radial-gradient(circle 5px at 22px 5px,#febc2e 96%,transparent),radial-gradient(circle 5px at 39px 5px,#28c840 96%,transparent)}
+
+/* Closing band */
+.band{position:relative;overflow:hidden;border-radius:28px;padding:64px 40px;text-align:center;color:#fff;background:linear-gradient(160deg,#ff8c54,#e8553f 55%,#d93a52);box-shadow:0 30px 70px rgba(214,64,42,.28)}
+.band h2{font-size:clamp(30px,5vw,46px)}
+.band p{margin:14px auto 0;max-width:520px;font-size:17px;color:rgba(255,255,255,.88)}
+.band .btn{border-color:transparent;background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+.band .btn:hover{background:rgba(255,255,255,.26)}
+.band .btn.primary{background:#fff;color:#c93a26}
+.band .btn.primary:hover{background:#fff4ef}
+.band .wm{position:absolute;right:-70px;bottom:-110px;width:420px;height:420px;opacity:.16;pointer-events:none}
+.band .wm.l{right:auto;left:-120px;bottom:auto;top:-150px;width:360px;height:360px;opacity:.1;transform:rotate(-18deg)}
+.band .wm .bt{transform-box:fill-box;transform-origin:center;animation:beat 3.6s ease-in-out infinite}
+.band .wm .b2{animation-delay:.16s}.band .wm .b3{animation-delay:.32s}
+.band>*:not(.wm){position:relative}
+
+@media (max-width:860px){.ticks.cols{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){
+  .ticks.cols{grid-template-columns:1fr;margin-top:28px}
+  .band{padding:44px 20px;border-radius:22px}
+  .stats b{font-size:36px}
+  .aura .a1{left:-200px}.aura .a2{left:auto;right:-240px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .rv,.js .stag>*{opacity:1;translate:none}
+  .js .stage .win{transform:none}
+  .js .stage .note{opacity:1;transform:none}
+  .js .heat i{scale:1}
+  .mark i{display:none}
+}
 </style></head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
-<header class="top"><div class="wrap">
+<header class="top"><i class="bar" aria-hidden="true"></i><div class="wrap">
   <a class="brand" href="./" aria-label="Cadence, home"><img src="img/icon.png" alt="" width="30" height="30">Cadence</a>
   <nav class="links" aria-label="On this page">
     <a class="hide-s" href="#how">How it works</a>
@@ -242,11 +448,16 @@ footer p{margin:0}
 </div></header>
 
 <main id="main">
+<div class="aura" aria-hidden="true"><i class="a1"></i><i class="a2"></i><div class="dots"></div></div>
 <div class="wrap">
   <div class="hero">
-    <img class="appicon" src="img/icon.png" alt="Cadence app icon" width="88" height="88">
+    <div class="mark"><i></i><i></i>
+      <svg class="logo" viewBox="100 100 824 824" role="img" aria-label="Cadence app icon: three dots rising into a tick">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8c54"/><stop offset="1" stop-color="#de3a4a"/></linearGradient></defs>
+        <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#lg)"/><circle class="bt b1" cx="317.2" cy="454.2" r="25.9" fill="#fff" fill-opacity=".5"/><circle class="bt b2" cx="425.6" cy="342.4" r="34.6" fill="#fff" fill-opacity=".75"/><circle class="bt b3" cx="577" cy="306.5" r="43.2" fill="#fff" fill-opacity=".95"/><path class="tk" d="M295.8 592.8L425.6 722.6 727.6 398.8" pathLength="1" fill="none" stroke="#fff" stroke-width="75.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg></div>
     <span class="eyebrow">Free and open source · for macOS</span>
-    <h1>Habits with a <em>deadline</em>.</h1>
+    <h1>Habits with a <em>deadline<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 13c40-9 92-10 146-6s100 5 146-3" pathLength="1"/></svg></em>.</h1>
     <p class="lead">Cadence is a small habit app for your Mac. Add the things you want to do every day, and a time each one should be done by. If one isn’t checked off by then, Cadence reminds you, and keeps reminding you until it’s done.</p>
     <div class="ctas">
       <a class="btn primary" href="#install">Install it<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg></a>
@@ -257,7 +468,7 @@ footer p{margin:0}
 
   <div class="stage">
     <img class="win" src="img/today.png" width="1918" height="1364" alt="Cadence's Today window: six habits for the day, one done, one overdue, the rest due later with time left.">
-    <div class="note" role="img" aria-label="A Cadence reminder: Take vitamins isn't done yet, with Mark done and Snooze buttons">
+    <div class="note" id="hero-note" role="img" aria-label="A Cadence reminder: Take vitamins isn't done yet, with Mark done and Snooze buttons">
       <div class="head"><img src="img/icon.png" alt="" width="20" height="20"><b>CADENCE</b><span>now</span></div>
       <h4>💊 Take vitamins isn’t done yet</h4>
       <p>You planned to finish this by 10:00 AM. Do it now, then tap Mark done.</p>
@@ -266,23 +477,37 @@ footer p{margin:0}
   </div>
   <p class="caption">The real app, with made-up habits.</p>
 
+  <div class="strip" aria-hidden="true"><div class="track" id="strip">
+    <span>💧 <b>Drink 8 glasses of water</b> <small>by 8 PM</small></span><span>🧘 <b>Meditate 10 minutes</b> <small>by 9 AM</small></span><span>📖 <b>Read 20 pages</b> <small>by 10 PM</small></span><span>🏃 <b>Workout</b> <small>by 7 PM</small></span><span>💊 <b>Take vitamins</b> <small>by 10 AM</small></span><span>🎸 <b>Guitar practice</b> <small>by 6 PM</small></span><span>📝 <b>Journal</b> <small>by 9:30 PM</small></span><span>🚶 <b>Walk 30 minutes</b> <small>by 6:30 PM</small></span><span>🦷 <b>Floss</b> <small>by 10:30 PM</small></span><span>😴 <b>In bed</b> <small>by 11 PM</small></span>
+  </div></div>
+
   <section id="how" aria-labelledby="how-h">
-    <p class="kicker">How it works</p>
+    <div class="rv"><p class="kicker">How it works</p>
     <h2 id="how-h">Pick a habit. Pick a time. Do it by then.</h2>
-    <p class="intro">Most habit apps count streaks and hope you remember. Cadence gives every habit a deadline and won’t let it slip by quietly.</p>
-    <div class="grid">
-      <div class="card"><div class="ico">1</div>
+    <p class="intro">Most habit apps count streaks and hope you remember. Cadence gives every habit a deadline and won’t let it slip by quietly.</p></div>
+    <div class="grid stag">
+      <div class="card"><div class="demo" aria-hidden="true">
+          <div class="field"><span>💧</span><span class="ty">Drink water</span><span class="chip">by 8:00 PM</span></div>
+          <div class="days"><i>S</i><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i></div></div>
+        <span class="num">STEP 1</span>
         <h3>Add a habit</h3><p>A name, an emoji, a <b>complete-by</b> time and the days it repeats. Drink water by 8 PM, every day. Workout by 7 PM, on weekdays.</p></div>
-      <div class="card"><div class="ico">2</div>
+      <div class="card"><div class="demo" aria-hidden="true">
+          <div class="rows"><div class="a"><span class="ck"></span><span>💧</span><span class="nm">Drink water</span><span class="left"><b class="x">2 left</b><b class="y">1 left</b></span></div>
+            <div><span class="ck"></span><span>📖</span><span class="nm">Read 20 pages</span></div></div>
+          <svg class="cursor" viewBox="0 0 20 20"><path d="M3 2l13 7.5-5.6 1.3L8 16.5z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+        <span class="num">STEP 2</span>
         <h3>Check it off</h3><p>One click in the menu bar, or <b>Mark done</b> right on the reminder. The menu bar shows how many are left today.</p></div>
-      <div class="card"><div class="ico">3</div>
+      <div class="card"><div class="demo" aria-hidden="true">
+          <div class="bell"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg></div>
+          <div class="toasts"><div><time>8:00</time>Drink water isn’t done yet</div><div><time>8:30</time>Still waiting: Drink water</div><div><time>9:00</time>Still waiting: Drink water</div></div></div>
+        <span class="num">STEP 3</span>
         <h3>Miss it, get nudged</h3><p>When the time passes and it isn’t done, a reminder arrives. Then another, every 15, 30 or 60 minutes, until you do it.</p></div>
     </div>
   </section>
 
   <section id="menubar" aria-labelledby="menubar-h">
     <div class="split">
-      <div>
+      <div class="rv">
         <p class="kicker">In your menu bar</p>
         <h2 id="menubar-h">Today’s list is one click away.</h2>
         <p class="intro">Cadence is a normal Mac app with a window, and it also lives in your menu bar, so today’s habits are always one click away.</p>
@@ -292,9 +517,12 @@ footer p{margin:0}
           <li><b>Overdue habits turn red</b> and show how late they are. The Dock icon shows a badge too.</li>
         </ul>
       </div>
-      <div class="media">
+      <div class="media rv">
         <div class="mb" id="mb">
-          <div class="bar"><span class="item" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="3 2.2"/></svg><span id="mb-left">5</span></span></div>
+          <div class="mbar" aria-hidden="true"><span class="item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="3 2.2"/></svg><span id="mb-left">5</span></span>
+            <svg class="sys" viewBox="0 0 24 24"><path d="M3 9.5a13 13 0 0 1 18 0M6.3 13a8.4 8.4 0 0 1 11.4 0M9.6 16.4a3.6 3.6 0 0 1 4.8 0"/></svg>
+            <svg class="sys bat" viewBox="0 0 28 24"><rect x="1.5" y="7" width="21" height="10" rx="3"/><rect class="fill" x="4" y="9.5" width="13" height="5" rx="1.2"/><path d="M25.5 10.5v3"/></svg>
+            <span>10:14 AM</span></div>
           <div class="panel" role="group" aria-label="Cadence menu bar panel, a working demo">
             <div class="hd">
               <div class="row1"><b>Cadence</b><span id="mb-date">Fri, Nov 27</span></div>
@@ -316,40 +544,55 @@ footer p{margin:0}
 
   <section id="reminders" aria-labelledby="reminders-h">
     <div class="split flip">
-      <div>
+      <div class="rv">
         <p class="kicker">Reminders</p>
         <h2 id="reminders-h">Reminders that don’t give up.</h2>
         <p class="intro">Here’s one habit, <b>Read 20 pages by 10 PM</b>, with a heads-up 30 minutes before and a nudge every 30 minutes after.</p>
-        <ul class="timeline">
+        <ul class="timeline" id="tl">
           <li><time>9:30</time><div><b>Coming up:</b> 30 minutes to go.</div></li>
           <li class="due"><time>10:00</time><div><b>Not done yet.</b> With <b>Mark done</b> and <b>Snooze 15 min</b> buttons.</div></li>
           <li><time>10:30</time><div><b>Still waiting:</b> overdue by 30 minutes.</div></li>
           <li class="ok"><time>10:41</time><div><b>Marked done.</b> The rest of today’s reminders are cancelled.</div></li>
         </ul>
       </div>
-      <div class="media">
-        <ul class="ticks" style="margin:0">
-          <li><b>Heads-up before</b> the deadline if you want one: 10, 15, 30 or 60 minutes ahead.</li>
-          <li><b>Nudges after it</b> every 15, 30 or 60 minutes, up to six more times, and never past midnight.</li>
-          <li><b>Mark done or snooze</b> right from the notification, without opening the app.</li>
-          <li><b>Arrives even when Cadence is closed.</b> Reminders are handed to macOS three days ahead.</li>
-          <li><b>Stays on screen</b> until you act on it, if you set Cadence’s alert style to Persistent.</li>
-        </ul>
+      <div class="media rv">
+        <div class="screen" id="screen" role="img" aria-label="Three reminders for Read 20 pages arrive half an hour apart, until it is marked done at 10:41 PM.">
+          <div class="sbar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="3 2.2"/></svg><span id="ns-clock">10:30 PM</span></div>
+          <div class="ncards" id="ns-cards"><div class="note in"><div class="head"><img src="img/icon.png" alt="" width="20" height="20"><b>CADENCE</b><span>now</span></div><h4>Still waiting: 📖 Read 20 pages</h4><p>Overdue by 30m. It was due at 10:00 PM.</p><div class="acts"><span>Mark done</span><span>Snooze 15 min</span></div></div><div class="note in"><div class="head"><img src="img/icon.png" alt="" width="20" height="20"><b>CADENCE</b><span>now</span></div><h4>📖 Read 20 pages isn’t done yet</h4><p>You planned to finish this by 10:00 PM. Do it now, then tap Mark done.</p><div class="acts"><span>Mark done</span><span>Snooze 15 min</span></div></div><div class="note in"><div class="head"><img src="img/icon.png" alt="" width="20" height="20"><b>CADENCE</b><span>now</span></div><h4>Coming up: 📖 Read 20 pages</h4><p>Due by 10:00 PM. 30 minutes to go.</p><div class="acts"><span>Mark done</span><span>Snooze 15 min</span></div></div></div>
+          <div class="ndone" id="ns-done"><i class="big"></i><b>📖 Read 20 pages</b><span>Done at 10:41 PM. No more reminders today.</span></div>
+        </div>
       </div>
     </div>
+    <ul class="ticks cols stag">
+      <li><b>Heads-up before</b> the deadline if you want one: 10, 15, 30 or 60 minutes ahead.</li>
+      <li><b>Nudges after it</b> every 15, 30 or 60 minutes, up to six more times, and never past midnight.</li>
+      <li><b>Mark done or snooze</b> right from the notification, without opening the app.</li>
+      <li><b>Arrives even when Cadence is closed.</b> Reminders are handed to macOS three days ahead.</li>
+      <li><b>Stays on screen</b> until you act on it, if you set Cadence’s alert style to Persistent.</li>
+    </ul>
   </section>
 
   <section id="streaks" aria-labelledby="streaks-h">
-    <p class="kicker">Streaks and history</p>
-    <h2 id="streaks-h">See how it’s going.</h2>
-    <p class="intro">Every habit has its current and best streak, how often you did it in the last 30 days, and a 12-week grid. Click a past day to fix a missed check-off.</p>
-    <div class="wide"><img src="img/habits.png" width="1944" height="1384" loading="lazy" alt="Cadence's Habits window: a meditation habit with a 24-day streak, best streak 29 days, 93% over the last 30 days, and a 12-week grid that's mostly green."></div>
+    <div class="split">
+      <div class="rv">
+        <p class="kicker">Streaks and history</p>
+        <h2 id="streaks-h">See how it’s going.</h2>
+        <p class="intro">Every habit has its current and best streak, how often you did it in the last 30 days, and a 12-week grid. Click a past day to fix a missed check-off.</p>
+        <div class="stats" aria-hidden="true"><div><b><span data-count="24">24</span></b><span>🔥 day streak</span></div><div><b><span data-count="29">29</span></b><span>best streak</span></div><div><b><span data-count="93">93</span>%</b><span>of the last 30 days</span></div></div>
+      </div>
+      <div class="media rv">
+        <div class="heatcard" aria-hidden="true"><div class="hc-top"><b>🧘 Meditate 10 minutes</b><span>Last 12 weeks</span></div>
+          <div class="heat" id="heat"></div>
+          <div class="hc-leg"><span><i class="d"></i>Done</span><span><i></i>Missed</span><span><i class="t"></i>Today</span></div></div>
+      </div>
+    </div>
+    <div class="wide rv"><img src="img/habits.png" width="1944" height="1384" loading="lazy" alt="Cadence's Habits window: a meditation habit with a 24-day streak, best streak 29 days, 93% over the last 30 days, and a 12-week grid that's mostly green."></div>
   </section>
 
   <section id="private" aria-labelledby="private-h">
-    <p class="kicker">Private by design</p>
-    <h2 id="private-h">Your habits stay on your Mac.</h2>
-    <div class="grid">
+    <div class="rv"><p class="kicker">Private by design</p>
+    <h2 id="private-h">Your habits stay on your Mac.</h2></div>
+    <div class="grid stag">
       <div class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/></svg></div>
         <h3>One file, on your Mac</h3><p>Everything is in <code>habits.json</code> in your Library folder. Copy it to back up your habits and history.</p></div>
       <div class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16"/><path d="M8.5 8.6A6 6 0 0 0 6 13.5c0 3.1 2.6 5.5 6 5.5 1.5 0 2.9-.5 4-1.3M12 4c.9 0 1.8.2 2.6.5M18 13.5c0-1.2-.4-2.4-1-3.4"/></svg></div>
@@ -360,14 +603,14 @@ footer p{margin:0}
   </section>
 
   <section id="install" aria-labelledby="install-h">
-    <p class="kicker">Install</p>
+    <div class="rv"><p class="kicker">Install</p>
     <h2 id="install-h">Build it on your Mac in two minutes.</h2>
-    <p class="intro">You need macOS 13 or later and Apple’s free command line tools. One script compiles Cadence, puts it in Applications and opens it.</p>
-    <ol class="steps">
+    <p class="intro">You need macOS 13 or later and Apple’s free command line tools. One script compiles Cadence, puts it in Applications and opens it.</p></div>
+    <ol class="steps stag">
       <li><h3>Get the Mac’s command line tools</h3><p>Once, if you’ve never installed them. Click Install when it asks.</p>
-        <div class="code"><pre>xcode-select --install</pre></div></li>
+        <div class="code term"><pre>xcode-select --install</pre></div></li>
       <li><h3>Get Cadence and build it</h3><p>Into any folder you like.</p>
-        <div class="code"><pre>git clone https://github.com/parth-koshta/cadence.git ~/projects/cadence
+        <div class="code term"><pre>git clone https://github.com/parth-koshta/cadence.git ~/projects/cadence
 cd ~/projects/cadence
 ./build.sh</pre></div>
         <p class="or">Or let Claude Code do it</p>
@@ -382,14 +625,27 @@ cd ~/projects/cadence
   </section>
 
   <section id="limits" aria-labelledby="limits-h">
-    <p class="kicker">Good to know</p>
-    <h2 id="limits-h">What it doesn’t do (yet).</h2>
-    <ul class="limits">
+    <div class="rv"><p class="kicker">Good to know</p>
+    <h2 id="limits-h">What it doesn’t do (yet).</h2></div>
+    <ul class="limits stag">
       <li><b>Mac only.</b> No iPhone app and no sync between devices.</li>
       <li><b>You build it yourself</b> with one script. There’s no signed download yet.</li>
       <li><b>Keep it running.</b> Cadence sits in your menu bar and opens at login by default. If you quit it, reminders it already gave macOS still arrive for up to three days, then stop until you open it again.</li>
       <li><b>Daily habits on chosen weekdays.</b> No “three times a week, any day” or counting habits yet.</li>
     </ul>
+  </section>
+
+  <section aria-labelledby="go-h">
+    <div class="band rv">
+      <svg class="wm l" viewBox="200 200 624 624" aria-hidden="true"><circle class="bt b1" cx="317.2" cy="454.2" r="25.9" fill="#fff" fill-opacity=".5"/><circle class="bt b2" cx="425.6" cy="342.4" r="34.6" fill="#fff" fill-opacity=".75"/><circle class="bt b3" cx="577" cy="306.5" r="43.2" fill="#fff" fill-opacity=".95"/><path class="tk" d="M295.8 592.8L425.6 722.6 727.6 398.8" pathLength="1" fill="none" stroke="#fff" stroke-width="75.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="wm" viewBox="200 200 624 624" aria-hidden="true"><circle class="bt b1" cx="317.2" cy="454.2" r="25.9" fill="#fff" fill-opacity=".5"/><circle class="bt b2" cx="425.6" cy="342.4" r="34.6" fill="#fff" fill-opacity=".75"/><circle class="bt b3" cx="577" cy="306.5" r="43.2" fill="#fff" fill-opacity=".95"/><path class="tk" d="M295.8 592.8L425.6 722.6 727.6 398.8" pathLength="1" fill="none" stroke="#fff" stroke-width="75.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h2 id="go-h">Give your habits a deadline.</h2>
+      <p>Free, open source, and running on your Mac in two minutes.</p>
+      <div class="ctas">
+        <a class="btn primary" href="#install">Install it<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg></a>
+        <a class="btn" href="https://github.com/parth-koshta/cadence">See the code</a>
+      </div>
+    </div>
   </section>
 </div>
 </main>
@@ -400,6 +656,7 @@ cd ~/projects/cadence
 </div></footer>
 
 <script>
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches, wait=ms=>new Promise(r=>setTimeout(r,ms));
 // Copy buttons on the commands
 if(navigator.clipboard) document.querySelectorAll('.code').forEach(box=>{
   const b=document.createElement('button'); b.className='copy'; b.type='button'; b.textContent='Copy';
@@ -422,6 +679,11 @@ if(navigator.clipboard) document.querySelectorAll('.code').forEach(box=>{
   const dur=m=>m<60?`${m}m`:(m%60?`${Math.floor(m/60)}h ${m%60}m`:`${m/60}h`);
   const mins=h=>Math.round((new Date(now).setHours(h,0,0,0)-now)/60000);
   $('mb-date').textContent=now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  let just=-1;
+  const burst=()=>{ if(RM) return; const host=$('mb');
+    for(let k=0;k<30;k++){ const c=document.createElement('i'), a=Math.random()*6.283, d=70+Math.random()*130; c.className='cf';
+      c.style.cssText=`left:${30+Math.random()*40}%;top:${90+Math.random()*30}px;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d+70}px;--r:${Math.random()*720-360}deg;background:${['var(--accent)','var(--good)','var(--flame)','var(--blue)','#f5c542'][k%5]}`;
+      c.addEventListener('animationend',()=>c.remove()); host.appendChild(c); } };
   const draw=()=>{
     list.textContent='';
     habits.forEach((x,i)=>{
@@ -432,7 +694,10 @@ if(navigator.clipboard) document.querySelectorAll('.code').forEach(box=>{
       const streak=x.s+(x.d&&i>0?1:0);
       li.innerHTML=`<span class="ck"></span><span class="em">${x.e}</span><span class="tx"><b></b><span></span></span><span class="fl">🔥${streak}</span>`;
       li.querySelector('b').textContent=x.n; li.querySelector('.tx span').textContent=cap;
-      const flip=()=>{ x.d=!x.d; draw(); list.children[i].focus(); };
+      if(i===just) li.querySelector('.ck').classList.add('pop');
+      const flip=()=>{ x.d=!x.d; just=x.d?i:-1; draw(); just=-1; list.children[i].focus({preventScroll:true});
+        const c=$('mb-done').parentNode; c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
+        if(habits.every(h=>h.d)) burst(); };
       li.onclick=flip; li.onkeydown=ev=>{ if(ev.key===' '||ev.key==='Enter'){ ev.preventDefault(); flip(); } };
       list.appendChild(li);
     });
@@ -444,6 +709,86 @@ if(navigator.clipboard) document.querySelectorAll('.code').forEach(box=>{
     sum.style.color=over&&rest?'var(--bad)':(!rest?'var(--good)':'var(--muted)');
   };
   draw();
+})();
+
+// Reveal on scroll, with numbers that count up as they appear
+(()=>{
+  const count=el=>{ const to=+el.dataset.count, t0=performance.now();
+    const step=t=>{ const p=Math.min(1,(t-t0)/1200); el.textContent=Math.round(to*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); };
+    requestAnimationFrame(step); };
+  const show=el=>{ el.classList.add('in'); if(!RM) el.querySelectorAll('[data-count]').forEach(count); };
+  const io=('IntersectionObserver' in window)&&!RM ? new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ io.unobserve(e.target); show(e.target); } }),{rootMargin:'0px 0px -10% 0px',threshold:.1}) : null;
+  document.querySelectorAll('.rv,.stag').forEach(el=>{
+    if(el.classList.contains('stag')) [...el.children].forEach((c,i)=>c.style.setProperty('--i',i));
+    io?io.observe(el):show(el); });
+  // The light follows the pointer across a card
+  document.querySelectorAll('.card').forEach(c=>c.addEventListener('pointermove',e=>{ const r=c.getBoundingClientRect();
+    c.style.setProperty('--mx',(e.clientX-r.left)+'px'); c.style.setProperty('--my',(e.clientY-r.top)+'px'); }));
+})();
+
+// Scroll: the progress line, and the hero window tipping flat as it comes up the screen
+(()=>{
+  const bar=document.querySelector('.top .bar'), stage=document.querySelector('.stage'); let tick=false;
+  const upd=()=>{ tick=false; const d=document.documentElement, max=d.scrollHeight-innerHeight;
+    bar.style.setProperty('--p',max>0?Math.min(1,scrollY/max):0);
+    if(!RM){ const r=stage.getBoundingClientRect(); stage.style.setProperty('--t',Math.max(0,Math.min(1,(r.top-innerHeight*.2)/(innerHeight*.6))).toFixed(3)); } };
+  addEventListener('scroll',()=>{ if(!tick){ tick=true; requestAnimationFrame(upd); } },{passive:true});
+  addEventListener('resize',upd); upd();
+})();
+
+// The strip of example habits loops without a seam
+(()=>{ const t=document.getElementById('strip'); if(t&&!RM) t.innerHTML+=t.innerHTML; })();
+
+// Hero: a reminder arrives, is ignored, comes back, and is marked done. The words are exactly what Cadence sends.
+(async()=>{
+  const n=document.getElementById('hero-note'); if(!n||RM) return;
+  const say=(h,p)=>{ n.querySelector('h4').textContent=h; n.querySelector('p').textContent=p; };
+  await wait(700);
+  for(;;){
+    say('💊 Take vitamins isn’t done yet','You planned to finish this by 10:00 AM. Do it now, then tap Mark done.');
+    n.className='note in'; await wait(4600);
+    n.className='note'; await wait(800);
+    say('Still waiting: 💊 Take vitamins','Overdue by 30m. It was due at 10:00 AM.');
+    n.className='note in'; await wait(2800);
+    n.classList.add('press'); await wait(600);
+    n.className='note gone'; await wait(1600);
+    n.className='note'; await wait(400);
+  }
+})();
+
+// Reminders: one habit's evening, played while it's on screen
+(()=>{
+  const box=document.getElementById('ns-cards'), clock=document.getElementById('ns-clock'), fin=document.getElementById('ns-done'),
+        tl=document.getElementById('tl'), steps=[...tl.children];
+  if(RM||!('IntersectionObserver' in window)) return;
+  const N=[['9:30 PM','Coming up: 📖 Read 20 pages','Due by 10:00 PM. 30 minutes to go.'],
+           ['10:00 PM','📖 Read 20 pages isn’t done yet','You planned to finish this by 10:00 PM. Do it now, then tap Mark done.'],
+           ['10:30 PM','Still waiting: 📖 Read 20 pages','Overdue by 30m. It was due at 10:00 PM.']];
+  const tpl=box.firstElementChild.cloneNode(true); tpl.className='note';
+  const mark=i=>steps.forEach((l,j)=>{ l.classList.toggle('on',j===i); l.classList.toggle('past',j<i); });
+  let run=0;
+  const play=async id=>{
+    tl.classList.add('live');
+    while(id===run){
+      box.textContent=''; fin.classList.remove('on'); mark(-1); await wait(500);
+      for(let i=0;i<3&&id===run;i++){
+        clock.textContent=N[i][0]; mark(i);
+        const c=tpl.cloneNode(true); c.querySelector('h4').textContent=N[i][1]; c.querySelector('p').textContent=N[i][2];
+        box.prepend(c); void c.offsetWidth; c.classList.add('in'); await wait(2400);
+      }
+      if(id!==run) return;
+      clock.textContent='10:41 PM'; box.firstElementChild.classList.add('press'); await wait(650);
+      [...box.children].forEach(c=>c.classList.add('bye')); mark(3); fin.classList.add('on'); await wait(3600);
+    }
+  };
+  new IntersectionObserver(([e])=>{ if(e.isIntersecting) play(++run); else run++; },{threshold:.35}).observe(document.getElementById('screen'));
+})();
+
+// Streaks: the last 12 weeks, one square a day. Six missed days give the 24-day streak, the best of 29 and the 93%.
+(()=>{
+  const g=document.getElementById('heat'), missed=new Set([24,28,58,66,67,75]);
+  for(let i=0;i<84;i++){ const ago=83-i, c=document.createElement('i');
+    c.className=ago===0?'d t':(missed.has(ago)?'':'d'); c.style.setProperty('--c',Math.floor(i/7)); c.style.setProperty('--r',i%7); g.appendChild(c); }
 })();
 </script>
 </body></html>
