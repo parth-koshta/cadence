@@ -7,13 +7,14 @@ struct SettingsView: View {
     @EnvironmentObject private var store: HabitStore
 
     var body: some View {
-        SettingsForm(scheduler: store.scheduler, dataFile: store.fileURL)
+        SettingsForm(scheduler: store.scheduler, updates: store.updates, dataFile: store.fileURL)
             .navigationTitle("Settings")
     }
 }
 
 private struct SettingsForm: View {
     @ObservedObject var scheduler: ReminderScheduler
+    @ObservedObject var updates: UpdateChecker
     let dataFile: URL
 
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
@@ -76,10 +77,17 @@ private struct SettingsForm: View {
                 }
             }
 
-            Section("About") {
+            Section("Updates") {
                 LabeledContent("Version") {
-                    Text(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")
+                    Text(AppBuild.version).textSelection(.enabled)
                 }
+                Toggle("Check for new versions once a day", isOn: $updates.enabled)
+                if updates.enabled {
+                    updateStatus
+                }
+                Text("Cadence asks GitHub whether a newer release is out, the same way updating by hand does. GitHub sees your Mac’s IP address and nothing about your habits. Installing is always up to you.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
             }
         }
         .formStyle(.grouped)
@@ -89,6 +97,42 @@ private struct SettingsForm: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             scheduler.refreshAuthorization()
+        }
+    }
+
+    @ViewBuilder
+    private var updateStatus: some View {
+        switch updates.state {
+        case .available(let release):
+            LabeledContent {
+                Button("Install…") { updates.install() }
+                    .buttonStyle(.borderedProminent)
+            } label: {
+                Label("Cadence \(release.version) is out", systemImage: "arrow.down.circle.fill")
+                    .foregroundColor(.accentColor)
+                Text("\(release.changes) change\(release.changes == 1 ? "" : "s"). Install opens Terminal, shows what’s new and asks before it changes anything. Your habits aren’t touched.")
+            }
+        case .checking:
+            LabeledContent("Status") { ProgressView().controlSize(.small) }
+        case .unavailable(let why):
+            Text(why).font(.caption).foregroundColor(.secondary)
+        case .failed(let why):
+            checkRow(Text(why).foregroundColor(.orange))
+        case .upToDate:
+            checkRow(Label("Up to date", systemImage: "checkmark.circle.fill").foregroundColor(.green))
+        case .idle:
+            checkRow(Text("Not checked yet").foregroundColor(.secondary))
+        }
+    }
+
+    private func checkRow(_ status: some View) -> some View {
+        LabeledContent {
+            Button("Check now") { updates.check() }
+        } label: {
+            status
+            if let last = updates.lastChecked {
+                Text("Last checked \(last.formatted(.relative(presentation: .named)))")
+            }
         }
     }
 

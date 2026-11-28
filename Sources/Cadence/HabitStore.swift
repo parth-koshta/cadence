@@ -48,6 +48,7 @@ final class HabitStore: ObservableObject {
     /// Fires when something outside SwiftUI (like a notification click) wants the main window.
     let openMainWindowRequest = PassthroughSubject<Void, Never>()
     let scheduler = ReminderScheduler()
+    let updates = UpdateChecker()
     let fileURL: URL
 
     private var cancellables = Set<AnyCancellable>()
@@ -66,6 +67,7 @@ final class HabitStore: ObservableObject {
         scheduler.onOpen = { [weak self] in self?.requestMainWindow() }
         scheduler.start()
         reschedule()
+        updates.start()
 
         Timer.publish(every: 20, on: .main, in: .common)
             .autoconnect()

@@ -45,6 +45,8 @@ struct MenuBarView: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 8)
 
+            UpdateBanner(updates: store.updates)
+
             Divider().padding(.horizontal, 16)
 
             footer
@@ -146,6 +148,31 @@ struct MenuBarView: View {
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 150_000_000)
             store.draft = habit
+        }
+    }
+}
+
+/// Shown in the menu bar panel when a newer release of Cadence is out. Install opens update.sh in Terminal.
+private struct UpdateBanner: View {
+    @ObservedObject var updates: UpdateChecker
+
+    var body: some View {
+        if let release = updates.available {
+            HStack(spacing: 10) {
+                Image(systemName: "arrow.down.circle.fill")
+                    .font(.title3)
+                    .foregroundColor(.accentColor)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Cadence \(release.version) is out").font(.callout.weight(.semibold))
+                    Text("You have \(AppBuild.version)").font(.caption).foregroundColor(.secondary)
+                }
+                Spacer()
+                Button("Install…") { updates.install() }
+            }
+            .padding(10)
+            .background(RoundedRectangle(cornerRadius: 9).fill(Color.accentColor.opacity(0.1)))
+            .padding(.horizontal, 12)
+            .padding(.bottom, 10)
         }
     }
 }

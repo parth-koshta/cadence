@@ -35,6 +35,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var launchedAtLogin = false
 
     func applicationWillFinishLaunching(_ notification: Notification) {
+        // `Cadence --check-updates`: print whether a newer release is out, then quit (for testing the check).
+        if CommandLine.arguments.contains("--check-updates") {
+            guard let folder = AppBuild.sourceFolder, let commit = AppBuild.commit else {
+                print("Not built from a git checkout."); exit(1)
+            }
+            switch ReleaseCheck(folder: folder, built: commit).run() {
+            case .success(let r?): print("Cadence \(AppBuild.version): \(r.version) is out (\(r.changes) changes)"); exit(0)
+            case .success(nil): print("Cadence \(AppBuild.version): up to date"); exit(0)
+            case .failure(let f): print("Check failed: \(f)"); exit(1)
+            }
+        }
         // When macOS starts Cadence at login, stay quietly in the menu bar instead of opening a window.
         if let event = NSAppleEventManager.shared().currentAppleEvent,
            event.eventID == AEEventID(kAEOpenApplication),
